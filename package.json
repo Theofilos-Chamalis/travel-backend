@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "REST and GraphQL API for browsing trips and booking seats",
   "author": "Theofilos Chamalis",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "engines": {
