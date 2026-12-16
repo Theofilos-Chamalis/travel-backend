@@ -73,3 +73,7 @@ npm run db:generate  # writes a migration after a change in src/database/schema.
 ```
 
 Set `TEST_DATABASE_URL` to run the tests on a real PostgreSQL server instead, as CI does. The tests empty that database.
+
+## Licence
+
+[MIT](LICENSE)
