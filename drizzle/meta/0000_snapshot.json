@@ -1,11 +1,11 @@
 {
-  "id": "28b5d8f8-26ac-4ffb-8969-e175ae2e94c0",
+  "id": "b88e3183-2a67-4fc4-894f-5dd3a09fffa6",
   "prevId": "00000000-0000-0000-0000-000000000000",
-  "version": "5",
-  "dialect": "pg",
+  "version": "7",
+  "dialect": "postgresql",
   "tables": {
-    "available_seats": {
-      "name": "available_seats",
+    "public.bookings": {
+      "name": "bookings",
       "schema": "",
       "columns": {
         "id": {
@@ -21,112 +21,94 @@
           "primaryKey": false,
           "notNull": true
         },
-        "num_seats_available": {
-          "name": "num_seats_available",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 5
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "available_seats_destination_id_destination_id_fk": {
-          "name": "available_seats_destination_id_destination_id_fk",
-          "tableFrom": "available_seats",
-          "tableTo": "destination",
-          "columnsFrom": [
-            "destination_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
-    },
-    "booking": {
-      "name": "booking",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "destination_id": {
-          "name": "destination_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "user_email": {
-          "name": "user_email",
+        "email": {
+          "name": "email",
           "type": "varchar(256)",
           "primaryKey": false,
           "notNull": true
         },
-        "num_seats": {
-          "name": "num_seats",
+        "seats": {
+          "name": "seats",
           "type": "integer",
           "primaryKey": false,
           "notNull": true
         },
-        "confirmed": {
-          "name": "confirmed",
-          "type": "boolean",
+        "total_cents": {
+          "name": "total_cents",
+          "type": "integer",
           "primaryKey": false,
-          "notNull": true,
-          "default": false
+          "notNull": true
         },
         "created_at": {
           "name": "created_at",
-          "type": "timestamp",
+          "type": "timestamp with time zone",
           "primaryKey": false,
-          "notNull": false,
-          "default": "CURRENT_TIMESTAMP"
+          "notNull": true,
+          "default": "now()"
         },
         "expires_at": {
           "name": "expires_at",
-          "type": "timestamp",
+          "type": "timestamp with time zone",
           "primaryKey": false,
-          "notNull": false,
-          "default": "CURRENT_TIMESTAMP + INTERVAL '15 minutes'"
+          "notNull": true,
+          "default": "now() + interval '15 minutes'"
+        },
+        "confirmed_at": {
+          "name": "confirmed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
         }
       },
-      "indexes": {},
+      "indexes": {
+        "bookings_destination_id": {
+          "name": "bookings_destination_id",
+          "columns": [
+            {
+              "expression": "destination_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
       "foreignKeys": {
-        "booking_destination_id_destination_id_fk": {
-          "name": "booking_destination_id_destination_id_fk",
-          "tableFrom": "booking",
-          "tableTo": "destination",
-          "columnsFrom": [
-            "destination_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
+        "bookings_destination_id_destinations_id_fk": {
+          "name": "bookings_destination_id_destinations_id_fk",
+          "tableFrom": "bookings",
+          "tableTo": "destinations",
+          "columnsFrom": ["destination_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "bookings_seats": {
+          "name": "bookings_seats",
+          "value": "\"bookings\".\"seats\" > 0"
+        }
+      },
+      "isRLSEnabled": false
     },
-    "destination": {
-      "name": "destination",
+    "public.destinations": {
+      "name": "destinations",
       "schema": "",
       "columns": {
         "id": {
           "name": "id",
           "type": "uuid",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "default": "gen_random_uuid()"
         },
         "slug": {
           "name": "slug",
@@ -142,24 +124,30 @@
         },
         "description": {
           "name": "description",
-          "type": "varchar",
+          "type": "text",
           "primaryKey": false,
           "notNull": true
         },
-        "starting_date": {
-          "name": "starting_date",
+        "starts_on": {
+          "name": "starts_on",
           "type": "date",
           "primaryKey": false,
           "notNull": true
         },
-        "ending_date": {
-          "name": "ending_date",
+        "ends_on": {
+          "name": "ends_on",
           "type": "date",
           "primaryKey": false,
           "notNull": true
         },
-        "price": {
-          "name": "price",
+        "price_cents": {
+          "name": "price_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "capacity": {
+          "name": "capacity",
           "type": "integer",
           "primaryKey": false,
           "notNull": true
@@ -175,18 +163,36 @@
       "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "destination_slug_unique": {
-          "name": "destination_slug_unique",
+        "destinations_slug_unique": {
+          "name": "destinations_slug_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "slug"
-          ]
+          "columns": ["slug"]
         }
-      }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "destinations_dates": {
+          "name": "destinations_dates",
+          "value": "\"destinations\".\"ends_on\" >= \"destinations\".\"starts_on\""
+        },
+        "destinations_price": {
+          "name": "destinations_price",
+          "value": "\"destinations\".\"price_cents\" >= 0"
+        },
+        "destinations_capacity": {
+          "name": "destinations_capacity",
+          "value": "\"destinations\".\"capacity\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
     }
   },
   "enums": {},
   "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
   "_meta": {
     "columns": {},
     "schemas": {},

@@ -1,12 +1,12 @@
 {
-  "version": "5",
-  "dialect": "pg",
+  "version": "7",
+  "dialect": "postgresql",
   "entries": [
     {
       "idx": 0,
-      "version": "5",
-      "when": 1712768347666,
-      "tag": "0000_brainy_newton_destine",
+      "version": "7",
+      "when": 1797410157412,
+      "tag": "0000_initial",
       "breakpoints": true
     }
   ]
